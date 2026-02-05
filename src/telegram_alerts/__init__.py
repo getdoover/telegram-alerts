@@ -1,10 +1,8 @@
-from pydoover.docker import run_app
-
-from .application import TelegramAlertsApplication
+from .application import TelegramAlertsProcessor
 from .app_config import TelegramAlertsConfig
 
-def main():
-    """
-    Run the application.
-    """
-    run_app(TelegramAlertsApplication(config=TelegramAlertsConfig()))
+
+def handler(event, context):
+    """Lambda handler entry point for the Telegram Alerts processor."""
+    processor = TelegramAlertsProcessor(**event)
+    processor.execute()

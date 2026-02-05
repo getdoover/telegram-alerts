@@ -2,50 +2,158 @@
     "telegram_alerts": {
         "name": "telegram_alerts",
         "display_name": "Telegram-Alerts",
-        "type": "DEV",
+        "type": "PRO",
         "visibility": "PUB",
         "allow_many": true,
         "description": "a Telegram app to allow devices to send configurable alerts, notifications or messages based on configurable tag values/thresholds",
         "long_description": "README.md",
         "depends_on": [],
-        "owner_org_key": "FIX-ME",
-        "image_name": "ghcr.io/getdoover/telegram-alerts:main",
-        "container_registry_profile_key": "FIX-ME",
-        "build_args": "--platform linux/amd64,linux/arm64",
+        "handler": "src.telegram_alerts.handler",
+        "lambda_config": {
+            "Runtime": "python3.13",
+            "Timeout": 300,
+            "MemorySize": 128,
+            "Handler": "src.telegram_alerts.handler"
+        },
+        "organisation_id": null,
+        "key": null,
+        "owner_org_id": null,
+        "code_repo_id": null,
+        "container_registry_profile_id": null,
+        "repo_branch": "main",
+        "image_name": null,
+        "icon_url": "https://upload.wikimedia.org/wikipedia/commons/8/82/Telegram_logo.svg",
+        "banner_url": "https://upload.wikimedia.org/wikipedia/commons/3/30/Telegram_text_logo.svg",
+        "staging_config": {},
+        "export_config_command": null,
+        "run_command": null,
+        "lambda_arn": null,
         "config_schema": {
             "$schema": "https://json-schema.org/draft/2020-12/schema",
             "$id": "",
             "title": "Application Config",
             "type": "object",
             "properties": {
-                "digital_outputs_enabled": {
-                    "title": "Digital Outputs Enabled",
-                    "x-name": "digital_outputs_enabled",
-                    "x-hidden": false,
-                    "type": "boolean",
-                    "default": true
-                },
-                "a_funny_message": {
-                    "title": "A Funny Message",
-                    "x-name": "a_funny_message",
-                    "x-hidden": false,
-                    "type": "string"
-                },
-                "simulator_app_key": {
-                    "format": "doover-application",
-                    "title": "Simulator App Key",
-                    "x-name": "simulator_app_key",
+                "telegram_bot_token": {
+                    "title": "Telegram Bot Token",
+                    "x-name": "telegram_bot_token",
                     "x-hidden": false,
                     "type": "string",
-                    "description": "The app key for the simulator"
+                    "description": "Your Telegram bot token from @BotFather"
+                },
+                "telegram_chat_id": {
+                    "title": "Telegram Chat ID",
+                    "x-name": "telegram_chat_id",
+                    "x-hidden": false,
+                    "type": "string",
+                    "description": "The chat/group/channel ID to send alerts to"
+                },
+                "alert_thresholds": {
+                    "title": "Alert Thresholds",
+                    "x-name": "alert_thresholds",
+                    "x-hidden": false,
+                    "type": "array",
+                    "description": "Configure thresholds that trigger alerts",
+                    "items": {
+                        "title": "Alert Threshold",
+                        "x-name": "alert_threshold",
+                        "x-hidden": false,
+                        "type": "object",
+                        "properties": {
+                            "tag_name": {
+                                "title": "Tag Name",
+                                "x-name": "tag_name",
+                                "x-hidden": false,
+                                "type": "string",
+                                "description": "The tag name to monitor for threshold violations"
+                            },
+                            "condition": {
+                                "enum": [
+                                    "greater_than",
+                                    "less_than",
+                                    "equals",
+                                    "not_equals",
+                                    "greater_or_equal",
+                                    "less_or_equal"
+                                ],
+                                "title": "Condition",
+                                "x-name": "condition",
+                                "x-hidden": false,
+                                "type": "string",
+                                "description": "The comparison condition for the threshold",
+                                "default": "greater_than"
+                            },
+                            "threshold_value": {
+                                "title": "Threshold Value",
+                                "x-name": "threshold_value",
+                                "x-hidden": false,
+                                "type": "number",
+                                "description": "The value to compare against",
+                                "default": 0.0
+                            },
+                            "message_template": {
+                                "title": "Message Template",
+                                "x-name": "message_template",
+                                "x-hidden": false,
+                                "type": "string",
+                                "description": "Message template. Use {tag_name}, {value}, {threshold}, {device_name} placeholders",
+                                "default": "Alert: {tag_name} is {value} (threshold: {threshold})"
+                            },
+                            "cooldown_minutes": {
+                                "title": "Cooldown Minutes",
+                                "x-name": "cooldown_minutes",
+                                "x-hidden": false,
+                                "type": "integer",
+                                "description": "Minimum time between alerts for this threshold (prevents spam)",
+                                "default": 15
+                            },
+                            "enabled": {
+                                "title": "Enabled",
+                                "x-name": "enabled",
+                                "x-hidden": false,
+                                "type": "boolean",
+                                "description": "Whether this threshold is active",
+                                "default": true
+                            }
+                        },
+                        "additionalElements": true,
+                        "required": [
+                            "tag_name"
+                        ]
+                    }
+                },
+                "global_cooldown_minutes": {
+                    "title": "Global Cooldown Minutes",
+                    "x-name": "global_cooldown_minutes",
+                    "x-hidden": false,
+                    "type": "integer",
+                    "description": "Minimum time between any alerts (global rate limit)",
+                    "default": 1
+                },
+                "include_device_name": {
+                    "title": "Include Device Name",
+                    "x-name": "include_device_name",
+                    "x-hidden": false,
+                    "type": "boolean",
+                    "description": "Include the device name in alert messages",
+                    "default": true
+                },
+                "silent_mode": {
+                    "title": "Silent Mode",
+                    "x-name": "silent_mode",
+                    "x-hidden": false,
+                    "type": "boolean",
+                    "description": "Send Telegram messages silently (no notification sound)",
+                    "default": false
                 }
             },
             "additionalElements": true,
             "required": [
-                "a_funny_message",
-                "simulator_app_key"
+                "telegram_bot_token",
+                "telegram_chat_id",
+                "alert_thresholds"
             ]
         },
-        "organisation_id": "FIX-ME"
+        "id": "144993035879473414"
     }
 }

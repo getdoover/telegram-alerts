@@ -1,16 +1,14 @@
 [project]
 name = "telegram-alerts"
 version = "0.1.0"
-description = "Add your description here"
+description = "A Telegram app to allow devices to send configurable alerts, notifications or messages based on configurable tag values/thresholds"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "pydoover>=0.4.13",
-    "transitions>=0.9.2",
 ]
 
 [project.scripts]
-doover-app-run = "telegram_alerts:main"
 export-config = "telegram_alerts.app_config:export"
 
 [build-system]
